@@ -6,12 +6,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Per the README, this is a personal testing/playground repo intended to hold
 multiple unrelated projects or experiments in one place, rather than a
-single cohesive application. It does not yet contain any actual project
-code — the only content so far is a set of Claude Code skills under
-`.claude/skills/`.
+single cohesive application. Besides a set of Claude Code skills under
+`.claude/skills/`, it now holds three standalone analytics-portfolio
+projects (see `PORTFOLIO.md` for the narrative tying them together):
 
-There is no build system, linter, test suite, or application source code
-yet, and therefore no build/lint/test commands to document.
+- **`experiment-toolkit/`** — Python library for A/B experiment analysis
+  (SRM checks, CUPED, delta method, power/MDE, FDR correction). `pip install
+  -e ".[dev]" && pytest`.
+- **`analytics-core/`** — dbt project with metric contract tests over the
+  Olist e-commerce dataset. `dbt deps && dbt build`.
+- **`insight-pipeline/`** — Python + LLM opportunity-sizing pipeline with a
+  numeric guard that checks generated prose against the underlying
+  calculation. `pip install -e ".[dev]" && pytest`.
+
+Each has its own README, license, build/test tooling, and (where
+applicable) CI workflow — treat them as independent projects that happen to
+live in this repo, not a shared codebase. There is no repo-wide build
+system, linter, or test suite tying them together.
 
 ## `.claude/skills/`
 
@@ -45,6 +56,6 @@ currently live in it:
   being intermixed at the root. When adding a new project, give it its own
   top-level folder with its own build/test tooling rather than merging it
   into a shared structure.
-- This file should be revisited and expanded further once real project
-  code is added, so future sessions have accurate commands and
-  architecture notes instead of this placeholder.
+- Each project directory is self-contained (own README, license, tooling,
+  CI where present). Don't merge them into a shared build/test setup or
+  add cross-project abstractions.

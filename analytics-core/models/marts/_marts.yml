@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: fct_partner_satisfaction
+    description: >
+      Partner (seller) satisfaction at (seller_id, month) grain, computed over
+      DELIVERED orders only. This model carries a metric contract: the tests
+      below encode the definition's invariants so a future edit that breaks the
+      definition fails CI instead of silently shipping a wrong number.
+    # --- METRIC CONTRACT -----------------------------------------------------
+    # 1. Grain: exactly one row per (seller_id, month).
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [seller_id, order_month]
+      # 4. Freshness/sanity: no metric rows dated in the future.
+      - no_future_months:
+          column_name: order_month
+    columns:
+      - name: seller_id
+        tests: [not_null]
+      - name: order_month
+        tests: [not_null]
+      # 2. Score is a mean of 1-5 review scores, so it must stay within [1, 5].
+      - name: avg_review_score
+        description: Mean review score over delivered, reviewed orders.
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 5
+      # 3. A rate must live in [0, 1].
+      - name: promoter_rate
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1
+      - name: reviewed_delivered_orders
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1        # a row exists only if it has >= 1 review
