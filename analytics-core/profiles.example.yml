@@ -1,0 +1,13 @@
+# Copy to ~/.dbt/profiles.yml and fill in credentials.
+# BigQuery shown to match the target warehouse; the project is engine-agnostic.
+analytics_core:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: service-account
+      project: your-gcp-project
+      dataset: analytics_core_dev
+      keyfile: /path/to/keyfile.json
+      threads: 4
+      location: EU

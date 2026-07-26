@@ -1,0 +1,41 @@
+version: 2
+
+sources:
+  - name: olist
+    description: >
+      Public Olist Brazilian e-commerce dataset, used here as a stand-in for
+      marketplace order, seller, and review data. Chosen because it has the
+      exact shape that produced the real-world bug this project guards against:
+      orders with multiple statuses, and reviews that must be attributed to
+      the correct denominator population.
+    schema: raw_olist
+    tables:
+      - name: orders
+        description: One row per customer order, with a lifecycle status.
+        columns:
+          - name: order_id
+            tests: [unique, not_null]
+          - name: order_status
+            description: >
+              delivered | shipped | canceled | unavailable | invoiced |
+              processing | approved | created. Only 'delivered' orders are
+              eligible for the satisfaction denominator.
+      - name: order_items
+        description: One row per item within an order; links orders to sellers.
+        columns:
+          - name: order_id
+            tests: [not_null]
+          - name: seller_id
+            tests: [not_null]
+      - name: order_reviews
+        description: One review per order (1-5 score).
+        columns:
+          - name: review_id
+            tests: [not_null]
+          - name: order_id
+            tests: [not_null]
+      - name: sellers
+        description: Marketplace partners.
+        columns:
+          - name: seller_id
+            tests: [unique, not_null]

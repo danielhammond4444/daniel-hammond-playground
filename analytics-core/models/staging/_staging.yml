@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: Typed, renamed orders with a canonical `is_delivered` flag.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: order_status
+        tests:
+          - accepted_values:
+              values: [delivered, shipped, canceled, unavailable, invoiced,
+                       processing, approved, created]
+      - name: is_delivered
+        tests: [not_null]
+
+  - name: stg_order_reviews
+    description: One review per order, score bounded 1-5.
+    columns:
+      - name: review_id
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+      - name: review_score
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 5
+
+  - name: stg_order_items
+    columns:
+      - name: order_id
+        tests: [not_null]
+      - name: seller_id
+        tests: [not_null]
+
+  - name: stg_sellers
+    columns:
+      - name: seller_id
+        tests: [unique, not_null]

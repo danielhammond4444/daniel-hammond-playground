@@ -1,0 +1,27 @@
+name: "analytics_core"
+version: "0.1.0"
+config-version: 2
+
+profile: "analytics_core"
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+# Layering convention: staging is 1:1 with sources and always a view;
+# intermediate holds reusable business logic; marts are the tables the
+# business actually consumes and where metric contracts are enforced.
+models:
+  analytics_core:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: ephemeral
+    marts:
+      +materialized: table
+      +schema: marts
